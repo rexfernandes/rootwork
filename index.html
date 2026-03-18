@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rootwork — AI-Powered Human Bonding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--soil:#1a1208;--bark:#2e1f0e;--root:#5c3d1e;--clay:#a0673a;--moss:#3d5c3a;--sage:#7aab73;--leaf:#b5d9a8;--cream:#f5f0e8;--parch:#ede5d4;--fog:#f9f7f3;--gold:#c9a84c;--amber:#e8a030;--danger:#b85c3a;--sh:rgba(26,18,8,0.12);--shl:rgba(26,18,8,0.30);}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--fog);color:var(--soil);overflow-x:hidden;}
+.page{display:none;}.page.active{display:block;}.hidden{display:none!important;}
+
+/* TOAST */
+#toasts{position:fixed;top:22px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:9px;pointer-events:none;}
+.toast{padding:12px 18px;border-radius:8px;font-size:0.82rem;font-weight:500;box-shadow:0 4px 22px var(--shl);display:flex;align-items:center;gap:8px;min-width:240px;pointer-events:all;animation:tIn .28s ease;}
+.toast.ok{background:var(--moss);color:var(--cream);}.toast.err{background:var(--danger);color:var(--cream);}.toast.info{background:var(--root);color:var(--cream);}
+@keyframes tIn{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:15px 44px;background:rgba(249,247,243,.94);backdrop-filter:blur(14px);border-bottom:1px solid rgba(92,61,30,.1);}
+.nav-logo{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--root);display:flex;align-items:center;gap:8px;cursor:pointer;}
+.nav-logo svg{width:26px;height:26px;}
+.nav-r{display:flex;gap:6px;align-items:center;}
+.nb{padding:7px 17px;border-radius:100px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.83rem;font-weight:500;transition:all .18s;}
+.nb.ghost{background:transparent;color:var(--root);}.nb.ghost:hover{background:rgba(92,61,30,.07);}
+.nb.solid{background:var(--root);color:var(--cream);}.nb.solid:hover{background:var(--bark);transform:translateY(-1px);}
+.nb.out{background:transparent;color:var(--root);border:1.5px solid rgba(92,61,30,.22);}.nb.out:hover{border-color:var(--root);}
+.nav-av{width:30px;height:30px;border-radius:50%;background:var(--root);color:var(--cream);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:600;cursor:pointer;}
+.auth-only{display:none;}.guest-only{display:inline-flex;}
+.authed .auth-only{display:inline-flex;}.authed .guest-only{display:none;}
+
+/* PROFILE BAR */
+.prof-bar{background:var(--amber);color:var(--soil);text-align:center;padding:9px 20px;font-size:0.81rem;font-weight:500;position:fixed;top:62px;left:0;right:0;z-index:90;display:flex;align-items:center;justify-content:center;gap:13px;}
+.prof-bar button{padding:5px 13px;border-radius:100px;border:1.5px solid var(--soil);background:transparent;font-family:'DM Sans',sans-serif;font-size:0.77rem;font-weight:600;cursor:pointer;color:var(--soil);}
+.prof-bar button:hover{background:rgba(26,18,8,.1);}
+
+/* AUTH MODAL */
+.ov{position:fixed;inset:0;background:rgba(26,18,8,.50);z-index:200;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .22s;}
+.ov.open{opacity:1;pointer-events:all;}
+.modal{background:var(--cream);border-radius:14px;width:100%;max-width:420px;padding:34px;box-shadow:0 28px 80px var(--shl);transform:translateY(20px);transition:transform .22s;position:relative;max-height:92vh;overflow-y:auto;}
+.ov.open .modal{transform:none;}
+.mcl{position:absolute;top:12px;right:14px;background:none;border:none;font-size:1.05rem;color:var(--clay);cursor:pointer;padding:4px;line-height:1;}
+.mcl:hover{color:var(--soil);}
+.m-logo{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--root);text-align:center;margin-bottom:3px;display:flex;align-items:center;justify-content:center;gap:7px;}
+.m-sub{text-align:center;font-size:0.78rem;color:var(--clay);margin-bottom:22px;line-height:1.4;}
+.m-tabs{display:flex;background:var(--parch);border-radius:7px;padding:3px;margin-bottom:22px;}
+.mt{flex:1;padding:7px;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:0.82rem;font-weight:500;color:var(--clay);border-radius:5px;cursor:pointer;transition:all .16s;}
+.mt.on{background:var(--cream);color:var(--soil);box-shadow:0 2px 6px var(--sh);}
+.mf{display:flex;flex-direction:column;gap:13px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fl{font-size:0.79rem;font-weight:500;color:var(--soil);}
+.fi{padding:10px 13px;border:1.5px solid rgba(92,61,30,.17);border-radius:7px;background:var(--fog);font-family:'DM Sans',sans-serif;font-size:0.87rem;color:var(--soil);transition:border-color .17s;width:100%;}
+.fi:focus{outline:none;border-color:var(--root);box-shadow:0 0 0 3px rgba(92,61,30,.07);}
+.fi.err{border-color:var(--danger);}
+.ferr{font-size:0.7rem;color:var(--danger);min-height:13px;}
+.pw-w{position:relative;}.pw-t{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--clay);font-size:0.73rem;padding:2px;}
+.btn-a{width:100%;padding:11px;background:var(--root);color:var(--cream);border:none;border-radius:7px;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all .22s;margin-top:3px;}
+.btn-a:hover{background:var(--bark);transform:translateY(-1px);}.btn-a:disabled{opacity:.6;cursor:default;transform:none;}
+.sm-t{font-size:0.71rem;color:var(--clay);text-align:center;line-height:1.5;}
+.sm-l{color:var(--root);font-weight:500;cursor:pointer;}
+.sbars{display:flex;gap:3px;margin-top:4px;}
+.sb{height:3px;flex:1;border-radius:100px;background:rgba(92,61,30,.1);transition:background .22s;}
+.sb.w{background:var(--danger);}.sb.f{background:var(--amber);}.sb.g{background:var(--sage);}.sb.s{background:var(--moss);}
+.s-lbl{font-size:0.68rem;color:var(--clay);margin-top:2px;}
+.m-or{display:flex;align-items:center;gap:10px;font-size:0.72rem;color:var(--clay);margin:2px 0;}
+.m-or::before,.m-or::after{content:'';flex:1;height:1px;background:rgba(92,61,30,.12);}
+.sso-btn{width:100%;padding:10px;border-radius:7px;border:1.5px solid rgba(92,61,30,.18);background:var(--fog);font-family:'DM Sans',sans-serif;font-size:0.83rem;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--soil);transition:all .18s;}
+.sso-btn:hover{border-color:var(--root);background:var(--cream);}
+.verify-box{background:rgba(61,92,58,.08);border:1px solid rgba(61,92,58,.2);border-radius:8px;padding:14px 16px;font-size:0.8rem;color:var(--moss);line-height:1.5;text-align:center;}
+
+/* LANDING */
+#landing{padding-top:64px;}
+.hero{min-height:calc(100vh - 64px);display:flex;flex-direction:column;justify-content:center;padding:72px 44px;position:relative;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 50% at 68% 40%,rgba(181,217,168,.16) 0%,transparent 70%),radial-gradient(ellipse 38% 55% at 15% 72%,rgba(201,168,76,.09) 0%,transparent 60%);}
+.hero-roots{position:absolute;right:-8px;top:50%;transform:translateY(-50%);width:400px;opacity:.09;pointer-events:none;}
+.eyebrow{font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--clay);margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+.eyebrow::before{content:'';display:block;width:24px;height:1px;background:var(--clay);}
+h1{font-family:'Playfair Display',serif;font-size:clamp(2.6rem,5vw,4.8rem);font-weight:900;line-height:1.05;color:var(--soil);max-width:640px;margin-bottom:20px;}
+h1 em{font-style:italic;color:var(--root);}
+.hero-sub{font-size:1rem;font-weight:300;line-height:1.78;color:var(--root);max-width:470px;margin-bottom:38px;opacity:.88;}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;}
+.cta-p{padding:13px 30px;background:var(--root);color:var(--cream);border:none;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:0.92rem;font-weight:500;cursor:pointer;transition:all .22s;box-shadow:0 4px 22px rgba(92,61,30,.26);}
+.cta-p:hover{background:var(--bark);transform:translateY(-2px);}
+.cta-o{padding:13px 30px;background:transparent;color:var(--root);border:1.5px solid rgba(92,61,30,.26);border-radius:4px;font-family:'DM Sans',sans-serif;font-size:0.92rem;font-weight:500;cursor:pointer;transition:all .22s;}
+.cta-o:hover{border-color:var(--root);background:rgba(92,61,30,.04);}
+.hero-stats{margin-top:54px;display:flex;gap:38px;flex-wrap:wrap;padding-top:38px;border-top:1px solid rgba(92,61,30,.1);}
+.sn{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:700;color:var(--root);}
+.sl{font-size:0.7rem;color:var(--clay);margin-top:3px;text-transform:uppercase;letter-spacing:.08em;}
+.section{padding:76px 44px;}
+.sec-tag{font-family:'DM Mono',monospace;font-size:0.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--sage);margin-bottom:12px;}
+.sec-h2{font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3.2vw,2.6rem);font-weight:700;color:var(--soil);margin-bottom:12px;line-height:1.15;}
+.sec-sub{font-size:0.9rem;color:var(--root);opacity:.75;max-width:480px;line-height:1.72;margin-bottom:46px;}
+.eng-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:rgba(92,61,30,.07);border-radius:10px;overflow:hidden;}
+.ec{background:var(--cream);padding:30px 26px;}.ec.feat{background:var(--root);}
+.en{font-family:'DM Mono',monospace;font-size:0.64rem;letter-spacing:.14em;color:var(--clay);margin-bottom:12px;}
+.ec.feat .en{color:rgba(245,240,232,.45);}
+.eico{width:40px;height:40px;border-radius:7px;background:rgba(92,61,30,.08);display:flex;align-items:center;justify-content:center;font-size:1.25rem;margin-bottom:13px;}
+.ec.feat .eico{background:rgba(255,255,255,.14);}
+.ename{font-family:'Playfair Display',serif;font-size:1.22rem;font-weight:700;color:var(--soil);margin-bottom:10px;}
+.ec.feat .ename{color:var(--cream);}
+.edesc{font-size:0.85rem;line-height:1.68;color:var(--root);opacity:.82;}
+.ec.feat .edesc{color:rgba(245,240,232,.78);opacity:1;}
+.vision-b{background:var(--soil);color:var(--cream);padding:70px 44px;text-align:center;}
+.vq{font-family:'Playfair Display',serif;font-size:clamp(1.35rem,2.6vw,2.1rem);font-weight:400;font-style:italic;line-height:1.55;max-width:700px;margin:0 auto;opacity:.92;}
+.va{margin-top:22px;font-size:0.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--sage);opacity:.65;}
+.pricing-sec{background:var(--parch);}
+.price-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:42px;}
+.pc{background:var(--cream);border-radius:9px;padding:28px 24px;border:1.5px solid rgba(92,61,30,.1);position:relative;transition:all .22s;}
+.pc:hover{transform:translateY(-3px);box-shadow:0 10px 36px var(--sh);}.pc.best{background:var(--root);border-color:var(--root);}
+.pbadge{position:absolute;top:-11px;left:20px;background:var(--gold);color:var(--soil);font-size:0.68rem;font-weight:600;padding:3px 11px;border-radius:100px;letter-spacing:.05em;text-transform:uppercase;}
+.ptier{font-family:'DM Mono',monospace;font-size:0.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--clay);margin-bottom:10px;}
+.pc.best .ptier{color:rgba(245,240,232,.55);}
+.pamt{font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:700;color:var(--soil);line-height:1;}
+.pc.best .pamt{color:var(--cream);}
+.punit{font-size:0.76rem;color:var(--clay);margin-top:3px;}
+.pc.best .punit{color:rgba(245,240,232,.55);}
+.pdesc{font-size:0.82rem;color:var(--root);margin-top:14px;line-height:1.58;}
+.pc.best .pdesc{color:rgba(245,240,232,.78);}
+.divider{height:1px;background:rgba(92,61,30,.09);}
+
+/* ONBOARDING */
+#onboarding{background:var(--fog);padding-top:64px;}
+.ob-lay{display:grid;grid-template-columns:294px 1fr;min-height:calc(100vh - 64px);}
+.ob-side{background:var(--cream);border-right:1px solid rgba(92,61,30,.1);padding:40px 26px;position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto;}
+.ob-st{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--soil);margin-bottom:6px;}
+.ob-ss{font-size:0.78rem;color:var(--clay);line-height:1.5;margin-bottom:30px;}
+.si{display:flex;align-items:flex-start;gap:12px;padding:10px 0;position:relative;}
+.si:not(:last-child)::after{content:'';position:absolute;left:13px;top:38px;bottom:-10px;width:1px;background:rgba(92,61,30,.1);}
+.sd{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:600;flex-shrink:0;transition:all .25s;background:var(--parch);color:var(--clay);border:1.5px solid rgba(92,61,30,.14);}
+.sd.done{background:var(--moss);color:var(--cream);border-color:var(--moss);}
+.sd.act{background:var(--root);color:var(--cream);border-color:var(--root);box-shadow:0 0 0 4px rgba(92,61,30,.1);}
+.sn-txt{font-size:0.82rem;font-weight:500;color:var(--soil);}.sn-txt.dim{color:var(--clay);font-weight:400;}
+.st-txt{font-size:0.7rem;color:var(--clay);margin-top:2px;}
+.ob-main{padding:48px 56px;max-width:660px;}
+.ob-sn{font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--clay);margin-bottom:8px;}
+.ob-tt{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;color:var(--soil);margin-bottom:8px;}
+.ob-ds{font-size:0.88rem;color:var(--root);opacity:.76;line-height:1.65;margin-bottom:32px;}
+.form-g{margin-bottom:22px;}
+.form-lbl{display:block;font-size:0.8rem;font-weight:500;color:var(--soil);margin-bottom:8px;}
+.form-sub{font-size:0.72rem;color:var(--clay);font-weight:400;margin-left:5px;}
+.form-in,.form-sel{width:100%;padding:11px 14px;border:1.5px solid rgba(92,61,30,.17);border-radius:6px;background:var(--cream);font-family:'DM Sans',sans-serif;font-size:0.87rem;color:var(--soil);transition:border-color .18s;-webkit-appearance:none;}
+.form-in:focus,.form-sel:focus{outline:none;border-color:var(--root);box-shadow:0 0 0 3px rgba(92,61,30,.07);}
+.slide-t{margin-top:10px;}
+.slide-labs{display:flex;justify-content:space-between;font-size:0.72rem;color:var(--clay);margin-bottom:7px;}
+input[type=range]{width:100%;height:4px;-webkit-appearance:none;background:linear-gradient(to right,var(--root) var(--rv,50%),rgba(92,61,30,.13) var(--rv,50%));border-radius:100px;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--root);border:3px solid var(--cream);box-shadow:0 2px 7px rgba(92,61,30,.28);}
+.slide-val{text-align:center;margin-top:8px;font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--root);font-weight:500;}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px;}
+.chip{padding:7px 14px;border-radius:100px;border:1.5px solid rgba(92,61,30,.17);background:var(--cream);color:var(--root);font-size:0.8rem;cursor:pointer;transition:all .18s;}
+.chip:hover{border-color:var(--root);}.chip.sel{background:var(--root);color:var(--cream);border-color:var(--root);}
+.ob-nav{display:flex;justify-content:space-between;align-items:center;margin-top:40px;padding-top:26px;border-top:1px solid rgba(92,61,30,.1);}
+.btn-back{padding:10px 22px;background:transparent;border:1.5px solid rgba(92,61,30,.2);border-radius:4px;color:var(--root);font-family:'DM Sans',sans-serif;font-size:0.86rem;cursor:pointer;transition:all .18s;}
+.btn-back:hover{border-color:var(--root);}
+.btn-fwd{padding:10px 28px;background:var(--root);border:none;border-radius:4px;color:var(--cream);font-family:'DM Sans',sans-serif;font-size:0.86rem;font-weight:500;cursor:pointer;transition:all .22s;}
+.btn-fwd:hover{background:var(--bark);transform:translateY(-1px);}
+
+/* PODS */
+#pods{background:var(--fog);padding-top:64px;}
+.pods-lay{display:grid;grid-template-columns:264px 1fr 284px;min-height:calc(100vh - 64px);}
+.pods-side{background:var(--cream);border-right:1px solid rgba(92,61,30,.1);padding:30px 20px;}
+.pods-gr{font-family:'Playfair Display',serif;font-size:1rem;font-weight:600;color:var(--soil);margin-bottom:3px;}
+.pods-dt{font-size:0.74rem;color:var(--clay);}
+.pods-nav{margin-top:26px;}
+.pni{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:6px;font-size:0.82rem;color:var(--root);cursor:pointer;transition:all .18s;margin-bottom:2px;}
+.pni:hover{background:rgba(92,61,30,.06);}.pni.on{background:rgba(92,61,30,.09);font-weight:500;color:var(--soil);}
+.pods-main{padding:36px 42px;overflow-y:auto;}
+.pm-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:30px;}
+.pm-tt{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--soil);}
+.pm-sub{font-size:0.8rem;color:var(--clay);margin-top:3px;}
+.pod-card{background:var(--cream);border-radius:12px;border:1px solid rgba(92,61,30,.09);overflow:hidden;margin-bottom:20px;box-shadow:0 2px 10px rgba(92,61,30,.05);}
+.pc-hdr{background:var(--root);padding:20px 24px;display:flex;justify-content:space-between;align-items:center;}
+.pc-name{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--cream);}
+.pc-cy{font-size:0.68rem;color:rgba(245,240,232,.6);font-family:'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;margin-top:3px;}
+.pc-badge{background:rgba(255,255,255,.15);color:var(--leaf);font-size:0.7rem;font-weight:500;padding:5px 12px;border-radius:100px;}
+.pm-body{padding:22px 24px;display:flex;gap:14px;}
+.mc{flex:1;background:var(--fog);border-radius:8px;padding:14px;border:1px solid rgba(92,61,30,.07);}
+.mav{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.84rem;margin-bottom:9px;}
+.mn{font-size:0.82rem;font-weight:500;color:var(--soil);}.mr{font-size:0.7rem;color:var(--clay);margin-top:2px;}.mtz{font-size:0.67rem;color:var(--sage);margin-top:3px;}
+.arc{padding:0 24px 24px;}
+.arc-lbl{font-size:0.7rem;font-weight:600;color:var(--clay);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px;}
+.arc-tr{display:flex;background:rgba(92,61,30,.05);border-radius:7px;overflow:hidden;}
+.as{flex:1;padding:14px 12px;border-right:1px solid rgba(92,61,30,.07);}.as:last-child{border-right:none;}
+.as.done-s{background:rgba(61,92,58,.07);}.as.cur-s{background:rgba(92,61,30,.07);}
+.as-n{font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--clay);margin-bottom:5px;}
+.as-name{font-size:0.78rem;font-weight:600;color:var(--soil);margin-bottom:3px;}
+.as-d{font-size:0.7rem;color:var(--root);opacity:.7;line-height:1.38;}
+.as-st{margin-top:7px;font-size:0.68rem;font-weight:500;}
+.as-st.done{color:var(--moss);}.as-st.up{color:var(--root);}.as-st.soon{color:var(--clay);}
+.prompt-c{background:var(--cream);border-radius:12px;border:1px solid rgba(92,61,30,.09);padding:24px;margin-bottom:20px;box-shadow:0 2px 10px rgba(92,61,30,.05);}
+.prompt-tag{display:inline-flex;align-items:center;gap:5px;font-size:0.68rem;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:var(--amber);margin-bottom:12px;}
+.prompt-tag::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--amber);}
+.prompt-q{font-family:'Playfair Display',serif;font-size:1.08rem;font-weight:600;color:var(--soil);line-height:1.48;margin-bottom:14px;}
+.prompt-ctx{font-size:0.78rem;color:var(--clay);line-height:1.52;margin-bottom:17px;}
+.prompt-acts{display:flex;gap:9px;}
+.btn-rsp{flex:1;padding:10px;background:var(--root);color:var(--cream);border:none;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:0.82rem;font-weight:500;cursor:pointer;transition:all .18s;}
+.btn-rsp:hover{background:var(--bark);}
+.btn-async{padding:10px 16px;background:transparent;color:var(--root);border:1.5px solid rgba(92,61,30,.2);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:0.82rem;cursor:pointer;transition:all .18s;}
+.btn-async:hover{border-color:var(--root);}
+.pods-rt{border-left:1px solid rgba(92,61,30,.1);padding:30px 20px;background:var(--cream);}
+.rt-ttl{font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--clay);margin-bottom:13px;}
+.rem-c{background:var(--fog);border-radius:7px;padding:12px 14px;border:1px solid rgba(92,61,30,.07);margin-bottom:9px;}
+.rem-d{font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--amber);margin-bottom:3px;}
+.rem-t{font-size:0.8rem;font-weight:500;color:var(--soil);}.rem-s{font-size:0.7rem;color:var(--clay);margin-top:2px;}
+
+/* SESSION */
+#session{background:var(--soil);padding-top:64px;min-height:100vh;color:var(--cream);}
+.sess-w{max-width:860px;margin:0 auto;padding:48px 44px;}
+.sess-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:40px;padding-bottom:20px;border-bottom:1px solid rgba(245,240,232,.09);}
+.sess-pod{font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--sage);margin-bottom:7px;}
+.sess-title{font-family:'Playfair Display',serif;font-size:1.65rem;font-weight:700;color:var(--cream);}
+.timer-num{font-family:'DM Mono',monospace;font-size:1.9rem;color:var(--gold);}
+.timer-lbl{font-size:0.68rem;color:rgba(245,240,232,.45);text-transform:uppercase;letter-spacing:.1em;margin-top:3px;text-align:right;}
+.sess-mems{display:flex;gap:10px;margin-bottom:34px;}
+.smem{display:flex;align-items:center;gap:9px;background:rgba(245,240,232,.055);border-radius:8px;padding:11px 14px;flex:1;}
+.sav{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:600;}
+.smn{font-size:0.8rem;font-weight:500;color:var(--cream);}
+.sms{font-size:0.67rem;color:rgba(245,240,232,.42);margin-top:1px;}.sms.live{color:var(--sage);}
+.sess-pa{background:rgba(245,240,232,.04);border:1px solid rgba(245,240,232,.1);border-radius:12px;padding:32px;margin-bottom:24px;}
+.sess-stg{font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;}
+.sess-q{font-family:'Playfair Display',serif;font-size:1.42rem;font-weight:600;color:var(--cream);line-height:1.5;margin-bottom:13px;}
+.sess-guide{font-size:0.8rem;color:rgba(245,240,232,.52);line-height:1.6;}
+.sess-ctrl{display:flex;gap:10px;margin-bottom:28px;}
+.bs{padding:12px 22px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:0.83rem;font-weight:500;cursor:pointer;transition:all .22s;border:none;}
+.bs.prim{background:var(--gold);color:var(--soil);flex:1;}.bs.prim:hover{background:var(--amber);}
+.bs.out{background:transparent;color:rgba(245,240,232,.65);border:1.5px solid rgba(245,240,232,.18);}.bs.out:hover{border-color:rgba(245,240,232,.46);color:var(--cream);}
+.resp-area{margin-top:4px;}
+.resp-lbl{font-size:0.72rem;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:rgba(245,240,232,.38);margin-bottom:14px;}
+.resp-thr{display:flex;flex-direction:column;gap:12px;max-height:280px;overflow-y:auto;padding-right:4px;}
+.rb{display:flex;gap:10px;}.rb.me{flex-direction:row-reverse;}
+.rav{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.67rem;font-weight:600;}
+.rc{max-width:74%;background:rgba(245,240,232,.07);border-radius:9px;padding:10px 14px;font-size:0.82rem;line-height:1.6;color:rgba(245,240,232,.82);}
+.rb.me .rc{background:rgba(201,168,76,.14);color:var(--cream);}
+.rn{font-size:0.65rem;color:rgba(245,240,232,.3);margin-bottom:4px;}.rb.me .rn{text-align:right;}
+.sess-inp-bar{display:flex;gap:9px;margin-top:18px;}
+.sess-inp{flex:1;padding:12px 16px;background:rgba(245,240,232,.07);border:1px solid rgba(245,240,232,.11);border-radius:7px;color:var(--cream);font-family:'DM Sans',sans-serif;font-size:0.85rem;}
+.sess-inp::placeholder{color:rgba(245,240,232,.28);}.sess-inp:focus{outline:none;border-color:rgba(201,168,76,.38);}
+.sess-send{padding:12px 18px;background:var(--gold);color:var(--soil);border:none;border-radius:7px;cursor:pointer;font-size:0.95rem;transition:all .18s;}
+.sess-send:hover{background:var(--amber);}
+
+/* HR */
+#hr{background:var(--fog);padding-top:64px;}
+.hr-lay{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 64px);}
+.hr-side{background:var(--bark);padding:30px 18px;color:var(--cream);}
+.hr-st{font-family:'Playfair Display',serif;font-size:0.98rem;font-weight:600;color:var(--cream);margin-bottom:3px;}
+.hr-so{font-size:0.7rem;color:rgba(245,240,232,.4);margin-bottom:28px;}
+.hni{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:6px;font-size:0.8rem;color:rgba(245,240,232,.58);cursor:pointer;transition:all .18s;margin-bottom:2px;}
+.hni:hover{background:rgba(245,240,232,.07);color:var(--cream);}.hni.on{background:rgba(245,240,232,.1);color:var(--cream);font-weight:500;}
+.hr-main{padding:36px 44px;overflow-y:auto;}
+.hr-mhdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;}
+.hr-mt{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--soil);}
+.hr-ms{font-size:0.79rem;color:var(--clay);margin-top:5px;}
+.hr-pd{display:flex;gap:4px;background:var(--cream);border-radius:6px;padding:3px;border:1px solid rgba(92,61,30,.1);}
+.hpb{padding:5px 13px;border-radius:4px;border:none;background:transparent;font-size:0.76rem;color:var(--clay);cursor:pointer;transition:all .18s;}
+.hpb.on{background:var(--root);color:var(--cream);}
+.priv-b{background:rgba(61,92,58,.07);border:1px solid rgba(61,92,58,.18);border-radius:8px;padding:12px 16px;display:flex;align-items:flex-start;gap:10px;margin-bottom:20px;}
+.priv-t{font-size:0.77rem;color:var(--moss);line-height:1.5;}
+.kpi-g{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.kc{background:var(--cream);border-radius:8px;padding:18px 20px;border:1px solid rgba(92,61,30,.07);}
+.kl{font-size:0.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--clay);margin-bottom:9px;}
+.kv{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--soil);line-height:1;}
+.kch{font-size:0.72rem;margin-top:7px;display:flex;align-items:center;gap:3px;}
+.kch.up{color:var(--moss);}.kch.dn{color:var(--danger);}
+.chr-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;}
+.cc{background:var(--cream);border-radius:8px;border:1px solid rgba(92,61,30,.07);padding:22px;}
+.cc-t{font-size:0.83rem;font-weight:600;color:var(--soil);margin-bottom:3px;}
+.cc-s{font-size:0.7rem;color:var(--clay);margin-bottom:18px;}
+.bar-ch{display:flex;align-items:flex-end;gap:5px;height:110px;}
+.bg{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.br{width:100%;border-radius:3px 3px 0 0;min-width:22px;}
+.blbl{font-size:0.62rem;color:var(--clay);}
+.silo-t{width:100%;border-collapse:collapse;}
+.silo-t th{font-size:0.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--clay);padding:7px 10px;text-align:left;border-bottom:1px solid rgba(92,61,30,.09);font-weight:600;}
+.silo-t td{padding:9px 10px;font-size:0.8rem;color:var(--soil);border-bottom:1px solid rgba(92,61,30,.05);}
+.rbb{height:5px;border-radius:100px;background:rgba(92,61,30,.08);}
+.rbf{height:5px;border-radius:100px;transition:width .5s;}
+.rbf.lo{background:var(--sage);}.rbf.mi{background:var(--amber);}.rbf.hi{background:var(--danger);}
+.rbdg{font-size:0.66rem;font-weight:600;padding:2px 9px;border-radius:100px;}
+.rbdg.lo{background:rgba(122,171,115,.15);color:var(--moss);}
+.rbdg.mi{background:rgba(232,160,48,.14);color:#a06820;}
+.rbdg.hi{background:rgba(184,92,58,.14);color:#7a3018;}
+.inc-g{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.inc-c{background:var(--fog);border-radius:8px;padding:14px;border:1px solid rgba(92,61,30,.07);}
+.inc-l{font-size:0.68rem;color:var(--clay);text-transform:uppercase;letter-spacing:.08em;margin-bottom:9px;}
+.inc-v{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--soil);}
+.inc-d{font-size:0.69rem;margin-top:2px;}.inc-d.ok{color:var(--moss);}.inc-d.wn{color:var(--amber);}
+.bar-dep{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.dep-n{font-size:0.78rem;width:94px;color:var(--soil);}
+.dep-bg{flex:1;background:rgba(92,61,30,.07);border-radius:100px;height:7px;overflow:hidden;}
+.dep-fill{height:7px;border-radius:100px;}
+.dep-pct{font-size:0.74rem;color:var(--soil);width:30px;text-align:right;}
+@media(max-width:860px){.eng-grid,.price-grid{grid-template-columns:1fr;}.pods-lay,.hr-lay{grid-template-columns:1fr;}.pods-rt,.pods-side,.hr-side{display:none;}.chr-row,.kpi-g,.inc-g{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<div id="toasts"></div>
+
+<!-- Profile completion banner -->
+<div id="profBar" class="prof-bar hidden">
+  🌱 Complete your cultural profile to get matched with your first pod.
+  <button onclick="goProfile()">Complete profile →</button>
+  <button onclick="document.getElementById('profBar').classList.add('hidden')" style="opacity:.6">Later</button>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="showPage('landing')">
+    <svg viewBox="0 0 26 26" fill="none">
+      <circle cx="13" cy="7" r="4" fill="#5c3d1e"/>
+      <path d="M13 11 C13 17 8 19 6 25" stroke="#5c3d1e" stroke-width="1.5" fill="none"/>
+      <path d="M13 13 C13 18 17 20 19 25" stroke="#7aab73" stroke-width="1.5" fill="none"/>
+      <path d="M13 14 C12 18 13 22 13 25" stroke="#a0673a" stroke-width="1.2" fill="none"/>
+    </svg>
+    Rootwork
+  </div>
+  <div class="nav-r">
+    <button class="nb ghost guest-only" onclick="openModal('login')">Sign in</button>
+    <button class="nb solid guest-only" onclick="openModal('signup')">Get started →</button>
+    <button class="nb ghost auth-only" onclick="showPage('pods')">My Pods</button>
+    <button class="nb ghost auth-only" onclick="showPage('session')">Live Session</button>
+    <button class="nb ghost auth-only" onclick="showPage('hr')">HR Dashboard</button>
+    <div class="nav-av auth-only" id="navAv" title="Account settings">?</div>
+    <button class="nb out auth-only" onclick="doLogout()" style="font-size:0.78rem;padding:6px 14px;">Sign out</button>
+  </div>
+</nav>
+
+<!-- AUTH MODAL -->
+<div class="ov" id="authOv" onclick="bgClose(event)">
+  <div class="modal">
+    <button class="mcl" onclick="closeModal()">✕</button>
+    <div class="m-logo">
+      <svg width="20" height="20" viewBox="0 0 26 26" fill="none">
+        <circle cx="13" cy="7" r="4" fill="#5c3d1e"/>
+        <path d="M13 11 C13 17 8 19 6 25" stroke="#5c3d1e" stroke-width="1.5" fill="none"/>
+        <path d="M13 13 C13 18 17 20 19 25" stroke="#7aab73" stroke-width="1.5" fill="none"/>
+      </svg>
+      Rootwork
+    </div>
+    <div class="m-sub" id="mSub">Sign in to your employee account</div>
+
+    <div class="m-tabs" id="mTabs">
+      <button class="mt on" id="tSignin" onclick="switchTab('login')">Sign in</button>
+      <button class="mt" id="tSignup" onclick="switchTab('signup')">Create account</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="fLogin" class="mf">
+      <div class="fg">
+        <label class="fl">Work email</label>
+        <input class="fi" id="li-em" type="email" placeholder="you@company.com" autocomplete="email">
+        <div class="ferr" id="li-em-e"></div>
+      </div>
+      <div class="fg">
+        <label class="fl">Password</label>
+        <div class="pw-w">
+          <input class="fi" id="li-pw" type="password" placeholder="Your password" autocomplete="current-password">
+          <button class="pw-t" onclick="togPw('li-pw',this)">Show</button>
+        </div>
+        <div class="ferr" id="li-pw-e"></div>
+      </div>
+      <button class="btn-a" id="btnLogin" onclick="doLogin()">Sign in to Rootwork</button>
+      <p class="sm-t"><span class="sm-l" onclick="switchTab('forgot')">Forgot password?</span> &nbsp;·&nbsp; No account? <span class="sm-l" onclick="switchTab('signup')">Sign up</span></p>
+      <div class="m-or">or continue with</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="sso-btn" onclick="ssoLogin('Google Workspace')">
+          <svg width="16" height="16" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 00.957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
+          Continue with Google
+        </button>
+        <button class="sso-btn" onclick="ssoLogin('Microsoft / Azure AD')">
+          <svg width="16" height="16" viewBox="0 0 21 21"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+          Continue with Microsoft / Azure AD
+        </button>
+        <button class="sso-btn" onclick="ssoLogin('Okta SSO')">
+          <span style="font-weight:700;font-size:0.88rem;color:#007DC1">Okta</span>
+          Continue with Okta SSO
+        </button>
+      </div>
+    </div>
+
+    <!-- SIGNUP -->
+    <div id="fSignup" class="mf hidden">
+      <div style="display:flex;gap:10px">
+        <div class="fg" style="flex:1">
+          <label class="fl">First name</label>
+          <input class="fi" id="su-fn" type="text" placeholder="Alex" autocomplete="given-name">
+          <div class="ferr" id="su-fn-e"></div>
+        </div>
+        <div class="fg" style="flex:1">
+          <label class="fl">Last name</label>
+          <input class="fi" id="su-ln" type="text" placeholder="Kim" autocomplete="family-name">
+          <div class="ferr" id="su-ln-e"></div>
+        </div>
+      </div>
+      <div class="fg">
+        <label class="fl">Work email</label>
+        <input class="fi" id="su-em" type="email" placeholder="you@company.com" autocomplete="email">
+        <div class="ferr" id="su-em-e"></div>
+      </div>
+      <div class="fg">
+        <label class="fl">Department &amp; Role <span style="font-size:0.7rem;color:var(--clay);font-weight:400">— helps with pod matching</span></label>
+        <input class="fi" id="su-rl" type="text" placeholder="e.g. Senior Product Manager · Product">
+        <div class="ferr" id="su-rl-e"></div>
+      </div>
+      <div class="fg">
+        <label class="fl">Password</label>
+        <div class="pw-w">
+          <input class="fi" id="su-pw" type="password" placeholder="Create a strong password" autocomplete="new-password" oninput="chkStrength(this.value)">
+          <button class="pw-t" onclick="togPw('su-pw',this)">Show</button>
+        </div>
+        <div class="sbars"><div class="sb" id="sb1"></div><div class="sb" id="sb2"></div><div class="sb" id="sb3"></div><div class="sb" id="sb4"></div></div>
+        <div class="s-lbl" id="sLbl"></div>
+        <div class="ferr" id="su-pw-e"></div>
+      </div>
+      <div class="fg">
+        <label class="fl">Confirm password</label>
+        <div class="pw-w">
+          <input class="fi" id="su-pw2" type="password" placeholder="Repeat password" autocomplete="new-password">
+          <button class="pw-t" onclick="togPw('su-pw2',this)">Show</button>
+        </div>
+        <div class="ferr" id="su-pw2-e"></div>
+      </div>
+      <p style="font-size:0.7rem;color:var(--clay);line-height:1.4">By creating an account you agree to our Terms. Your session content is <strong>never</strong> visible to HR — only aggregate signals are shown.</p>
+      <button class="btn-a" id="btnSignup" onclick="doSignup()">Create my account →</button>
+      <p class="sm-t">Already have an account? <span class="sm-l" onclick="switchTab('login')">Sign in</span></p>
+    </div>
+
+    <!-- FORGOT -->
+    <div id="fForgot" class="mf hidden">
+      <p style="font-size:0.82rem;color:var(--clay);line-height:1.5;margin-bottom:12px">Enter your work email and we'll send a reset link.</p>
+      <div class="fg">
+        <label class="fl">Work email</label>
+        <input class="fi" id="fp-em" type="email" placeholder="you@company.com">
+        <div class="ferr" id="fp-e"></div>
+      </div>
+      <button class="btn-a" onclick="doForgot()">Send reset link</button>
+      <p class="sm-t"><span class="sm-l" onclick="switchTab('login')">← Back to sign in</span></p>
+    </div>
+
+    <!-- VERIFY -->
+    <div id="fVerify" class="hidden">
+      <div class="verify-box">
+        ✉️ <strong>Check your inbox.</strong><br>
+        We sent a verification link to <span id="verifyEm" style="font-weight:600"></span>.<br>
+        <span style="color:var(--clay);font-size:0.77rem">Demo mode: click below to simulate verification.</span>
+      </div>
+      <button class="btn-a" style="margin-top:16px" onclick="simVerify()">Simulate email verification ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LANDING ══ -->
+<div id="landing" class="page active">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <svg class="hero-roots" viewBox="0 0 400 580" fill="none">
+      <path d="M200 40 C200 140 158 195 118 270 C88 328 58 374 40 440 C22 500 12 548 10 578" stroke="#5c3d1e" stroke-width="2" fill="none"/>
+      <path d="M200 68 C200 155 228 205 256 280 C277 335 297 382 308 440 C322 508 328 556 332 578" stroke="#3d5c3a" stroke-width="2" fill="none"/>
+      <path d="M200 88 C200 165 200 238 200 305 C200 364 200 432 200 510 C200 548 200 568 200 578" stroke="#a0673a" stroke-width="1.5" fill="none"/>
+      <path d="M118 270 C90 282 70 302 52 312" stroke="#5c3d1e" stroke-width="1" opacity=".55" fill="none"/>
+      <path d="M256 280 C286 292 308 303 326 313" stroke="#3d5c3a" stroke-width="1" opacity=".55" fill="none"/>
+      <circle cx="200" cy="40" r="7" fill="#5c3d1e" opacity=".18"/>
+    </svg>
+    <div class="eyebrow">AI-powered human bonding</div>
+    <h1>Relationships at scale.<br><em>Infrastructure for belonging.</em></h1>
+    <p class="hero-sub">Mid-size teams are too large for organic bonding and too small for dedicated culture teams. Rootwork matches, facilitates, then disappears — so humans can do what only humans can do.</p>
+    <div class="hero-ctas">
+      <button class="cta-p" onclick="openModal('signup')">Get started free →</button>
+      <button class="cta-o" onclick="openModal('login')">Sign in</button>
+    </div>
+    <div class="hero-stats">
+      <div><div class="sn">60%</div><div class="sl">Pod anchor rate target</div></div>
+      <div><div class="sn">21</div><div class="sl">Days to first pod arc</div></div>
+      <div><div class="sn">6</div><div class="sl">Languages at launch</div></div>
+      <div><div class="sn">85%</div><div class="sl">Logo retention target</div></div>
+    </div>
+  </section>
+  <div class="divider"></div>
+  <section class="section">
+    <div class="sec-tag">How it works</div>
+    <h2 class="sec-h2">Three engines.<br>One outcome.</h2>
+    <p class="sec-sub">The complete loop that transforms strangers on a Slack roster into colleagues who genuinely know each other.</p>
+    <div class="eng-grid">
+      <div class="ec"><div class="en">01</div><div class="eico">🌐</div><div class="ename">Smart Pod Matching</div><p class="edesc">AI groups 3–4 employees cross-departmentally. Hard constraints: no same dept, max 1 seniority gap, 2hr timezone overlap. Soft: communication style, cultural background, shared context.</p></div>
+      <div class="ec feat"><div class="en">02</div><div class="eico">🌿</div><div class="ename">Ritual Facilitation</div><p class="edesc">A 3-session arc over 6 weeks. Session 1 surfaces. Session 2 builds depth. Session 3 hands ownership to humans. Prompts localized for 6 languages and cultural contexts.</p></div>
+      <div class="ec"><div class="en">03</div><div class="eico">📡</div><div class="ename">Step Back &amp; Signal</div><p class="edesc">After the arc, we measure organic unprompted contact — the only metric that matters. Successful pods enter the cross-functional connection graph.</p></div>
+    </div>
+  </section>
+  <div class="vision-b">
+    <p class="vq">"Rootwork is the infrastructure layer for belonging at work — AI that matches, facilitates, and then disappears so humans can do what only humans can do."</p>
+    <p class="va">Product Vision · Rootwork v1.0</p>
+  </div>
+  <section class="section pricing-sec">
+    <div class="sec-tag">Pricing</div>
+    <h2 class="sec-h2">Simple, transparent pricing.</h2>
+    <p class="sec-sub">Start free. Scale when it works.</p>
+    <div class="price-grid">
+      <div class="pc"><div class="ptier">Pilot</div><div class="pamt">Free</div><div class="punit">50 seats · 60 days</div><p class="pdesc">No credit card. New Hire Cohort. Converts to Starter automatically.</p></div>
+      <div class="pc"><div class="ptier">Starter</div><div class="pamt">$10</div><div class="punit">per seat/month · ≤100</div><p class="pdesc">Core matching engine and full 3-session arc.</p></div>
+      <div class="pc best"><div class="pbadge">Most popular</div><div class="ptier">Growth</div><div class="pamt">$8</div><div class="punit">per seat/month · 101–300</div><p class="pdesc">Full platform: HR dashboard, inclusion signals, async options.</p></div>
+      <div class="pc"><div class="ptier">Enterprise</div><div class="pamt">$6</div><div class="punit">per seat/month · 300+</div><p class="pdesc">Custom integrations, dedicated CSM, HRIS sync.</p></div>
+    </div>
+  </section>
+</div>
+
+<!-- ══ ONBOARDING ══ -->
+<div id="onboarding" class="page">
+  <div class="ob-lay">
+    <aside class="ob-side">
+      <div class="ob-st">🌱 Cultural Profile</div>
+      <p class="ob-ss">Takes under 3 minutes. AI infers remaining signals over time.</p>
+      <div id="obList"></div>
+    </aside>
+    <main class="ob-main"><div id="obContent"></div></main>
+  </div>
+</div>
+
+<!-- ══ PODS ══ -->
+<div id="pods" class="page">
+  <div class="pods-lay">
+    <aside class="pods-side">
+      <div class="pods-gr" id="podsGreet">Good morning</div>
+      <div class="pods-dt">Tuesday · Week 3 of pod cycle</div>
+      <div class="pods-nav">
+        <div class="pni on">🌿 Current Pod</div>
+        <div class="pni">📋 Session Prompts</div>
+        <div class="pni">🕰 Pod History</div>
+        <div class="pni">⚙️ Preferences</div>
+        <div class="pni">⏸ Pause Participation</div>
+      </div>
+    </aside>
+    <main class="pods-main">
+      <div class="pm-hdr">
+        <div><div class="pm-tt">Your Pod</div><div class="pm-sub">Cycle 3 · October 2025 · Cross-functional cohort</div></div>
+        <button class="btn-fwd" onclick="showPage('session')">Join live session →</button>
+      </div>
+      <div class="pod-card">
+        <div class="pc-hdr">
+          <div><div class="pc-name">The Redwoods</div><div class="pc-cy">Pod #RW-2025-C3-041</div></div>
+          <div class="pc-badge">Session 2 — Active</div>
+        </div>
+        <div class="pm-body">
+          <div class="mc">
+            <div class="mav" style="background:rgba(92,61,30,.12);color:#5c3d1e" id="podMeAv">AK</div>
+            <div class="mn" id="podMeNm">Alex Kim <span style="font-size:0.68rem;color:#3d5c3a">✦ You</span></div>
+            <div class="mr">Senior Product Manager</div><div class="mtz">🕐 PST · San Francisco</div>
+          </div>
+          <div class="mc">
+            <div class="mav" style="background:rgba(61,92,58,.12);color:#3d5c3a">MP</div>
+            <div class="mn">Mira Patel</div><div class="mr">Engineering Lead</div><div class="mtz">🕐 IST · Bengaluru</div>
+          </div>
+          <div class="mc">
+            <div class="mav" style="background:rgba(201,168,76,.15);color:#a06820">JR</div>
+            <div class="mn">Jules Renard</div><div class="mr">Head of Customer Success</div><div class="mtz">🕐 CET · Paris</div>
+          </div>
+        </div>
+        <div class="arc">
+          <div class="arc-lbl">3-Session Arc</div>
+          <div class="arc-tr">
+            <div class="as done-s"><div class="as-n">01</div><div class="as-name">Surface</div><div class="as-d">Learn one real thing about each person</div><div class="as-st done">✓ Completed · Oct 7</div></div>
+            <div class="as cur-s"><div class="as-n">02</div><div class="as-name">Depth</div><div class="as-d">Build respect through shared substance</div><div class="as-st up">→ In progress · Oct 14</div></div>
+            <div class="as"><div class="as-n">03</div><div class="as-name">Anchor</div><div class="as-d">Humans self-direct. AI steps back.</div><div class="as-st soon">Scheduled · Oct 21</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="prompt-c">
+        <div class="prompt-tag">Session 2 Prompt · Cross-level</div>
+        <div class="prompt-q">"What's a decision you've seen made well in this company — and what made it work?"</div>
+        <p class="prompt-ctx">Share a specific example. Senior members: lead with a moment of vulnerability first, then invite others.</p>
+        <div class="prompt-acts">
+          <button class="btn-rsp" onclick="showPage('session')">Respond live now</button>
+          <button class="btn-async">Respond async 🎙</button>
+        </div>
+      </div>
+    </main>
+    <aside class="pods-rt">
+      <div class="rt-ttl">Upcoming</div>
+      <div class="rem-c"><div class="rem-d">Today · 3:00 PM PST</div><div class="rem-t">Session 2 — Depth</div><div class="rem-s">45 min · The Redwoods · Google Meet</div></div>
+      <div class="rem-c"><div class="rem-d">Oct 21 · Flexible</div><div class="rem-t">Session 3 — Anchor</div><div class="rem-s">Free-form · Self-directed</div></div>
+      <div style="margin-top:26px">
+        <div class="rt-ttl">Connection Graph</div>
+        <svg viewBox="0 0 240 152" style="width:100%;background:var(--fog);border-radius:8px;border:1px solid rgba(92,61,30,.07);padding:10px">
+          <line x1="60" y1="76" x2="120" y2="36" stroke="#5c3d1e" stroke-width="1" opacity=".18"/>
+          <line x1="60" y1="76" x2="120" y2="116" stroke="#5c3d1e" stroke-width="1" opacity=".18"/>
+          <line x1="60" y1="76" x2="180" y2="76" stroke="#7aab73" stroke-width="2" opacity=".5"/>
+          <line x1="120" y1="36" x2="180" y2="76" stroke="#7aab73" stroke-width="2" opacity=".5"/>
+          <line x1="120" y1="116" x2="180" y2="76" stroke="#c9a84c" stroke-width="1.5" opacity=".4"/>
+          <circle cx="60" cy="76" r="13" fill="#5c3d1e" opacity=".9"/>
+          <text x="60" y="80" text-anchor="middle" font-size="7.5" fill="white" font-family="DM Sans">YOU</text>
+          <circle cx="120" cy="36" r="9" fill="#3d5c3a" opacity=".8"/>
+          <text x="120" y="40" text-anchor="middle" font-size="7" fill="white" font-family="DM Sans">MP</text>
+          <circle cx="120" cy="116" r="9" fill="#a0673a" opacity=".8"/>
+          <text x="120" y="120" text-anchor="middle" font-size="7" fill="white" font-family="DM Sans">JR</text>
+          <circle cx="180" cy="76" r="7" fill="#7aab73" opacity=".6"/>
+        </svg>
+        <p style="font-size:0.7rem;color:var(--clay);margin-top:7px;line-height:1.38">You've formed <strong style="color:var(--root)">2 strong</strong> connections. Org avg: 1.4.</p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- ══ SESSION ══ -->
+<div id="session" class="page">
+  <div class="sess-w">
+    <div class="sess-hdr">
+      <div>
+        <div class="sess-pod">The Redwoods · Session 2 — Depth</div>
+        <div class="sess-title">Building Respect Through Substance</div>
+      </div>
+      <div style="text-align:right">
+        <div class="timer-num" id="timerEl">45:00</div>
+        <div class="timer-lbl">Remaining</div>
+      </div>
+    </div>
+    <div class="sess-mems">
+      <div class="smem"><div class="sav" style="background:rgba(92,61,30,.25);color:#f5f0e8" id="sessAv">AK</div><div><div class="smn" id="sessNm">Alex Kim</div><div class="sms live">● Live</div></div></div>
+      <div class="smem"><div class="sav" style="background:rgba(61,92,58,.28);color:#b5d9a8">MP</div><div><div class="smn">Mira Patel</div><div class="sms live">● Live</div></div></div>
+      <div class="smem"><div class="sav" style="background:rgba(201,168,76,.2);color:#c9a84c">JR</div><div><div class="smn">Jules Renard</div><div class="sms">Async · responded</div></div></div>
+    </div>
+    <div class="sess-pa">
+      <div class="sess-stg" id="sStg">🌿 Session 2 · Depth · Cross-level</div>
+      <div class="sess-q" id="sQ">"What's a decision you've seen made well in this company — and what made it work?"</div>
+      <p class="sess-guide" id="sG">Share a specific example. Senior members: lead with vulnerability first.</p>
+    </div>
+    <div class="sess-ctrl">
+      <button class="bs prim" onclick="nextPrompt()">Next prompt →</button>
+      <button class="bs out">Skip prompt</button>
+      <button class="bs out" onclick="showPage('pods')">← Back</button>
+    </div>
+    <div class="resp-area">
+      <div class="resp-lbl">Discussion so far</div>
+      <div class="resp-thr" id="respThr">
+        <div class="rb"><div class="rav" style="background:rgba(61,92,58,.3);color:#b5d9a8">MP</div><div class="rc"><div class="rn">Mira Patel</div>When we paused our v2 launch, the manager ran an async doc first — not a meeting. Everyone weighed in before we convened. Good decisions here slow down to include more voices.</div></div>
+        <div class="rb"><div class="rav" style="background:rgba(201,168,76,.2);color:#c9a84c">JR</div><div class="rc"><div class="rn">Jules Renard · async</div>In Paris I worked at places where decisions were opaque. Here I was consulted on product direction despite being in CS. That surprised me and made me trust the org more.</div></div>
+      </div>
+    </div>
+    <div class="sess-inp-bar">
+      <input class="sess-inp" id="sessInp" type="text" placeholder="Share your response…" onkeydown="if(event.key==='Enter')sendResp()">
+      <button class="sess-send" onclick="sendResp()">↑</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HR ══ -->
+<div id="hr" class="page">
+  <div class="hr-lay">
+    <aside class="hr-side">
+      <div class="hr-st">HR Analytics</div>
+      <div class="hr-so">Acme Corp · 214 employees</div>
+      <nav>
+        <div class="hni on">📊 Overview</div>
+        <div class="hni">🗺 Connection Graph</div>
+        <div class="hni">⚠️ Silo Risk</div>
+        <div class="hni">🌊 Inclusion Signals</div>
+        <div class="hni">🎯 Cohort Programs</div>
+        <div class="hni">📄 Export Report</div>
+        <div class="hni">⚙️ Settings</div>
+      </nav>
+    </aside>
+    <main class="hr-main">
+      <div class="hr-mhdr">
+        <div><div class="hr-mt">Connection Overview</div><div class="hr-ms">Q4 2025 · Updated daily · All signals are aggregate &amp; anonymised</div></div>
+        <div class="hr-pd"><button class="hpb">1M</button><button class="hpb on">Q</button><button class="hpb">YTD</button></div>
+      </div>
+      <div class="priv-b"><div style="font-size:1rem;margin-top:1px">🔒</div><div class="priv-t"><strong>Privacy protected:</strong> This dashboard never shows what employees said in sessions, individual opt-out history, or how they rated each other. All signals are aggregate — a non-negotiable product constraint.</div></div>
+      <div class="kpi-g">
+        <div class="kc"><div class="kl">Anchor Rate</div><div class="kv">58%</div><div class="kch up">▲ 12% vs last quarter</div></div>
+        <div class="kc"><div class="kl">Session Completion</div><div class="kv">74%</div><div class="kch up">▲ 8% vs last quarter</div></div>
+        <div class="kc"><div class="kl">Active Pods</div><div class="kv">42</div><div class="kch up">▲ 6 new this cycle</div></div>
+        <div class="kc"><div class="kl">Silo Risk Depts</div><div class="kv">3</div><div class="kch dn">▼ 2 improved</div></div>
+      </div>
+      <div class="chr-row">
+        <div class="cc">
+          <div class="cc-t">Connections Formed per Month</div><div class="cc-s">Cross-functional relationships anchored</div>
+          <div class="bar-ch">
+            <div class="bg"><div class="br" style="height:40%;background:rgba(92,61,30,.18)"></div><div class="blbl">Jul</div></div>
+            <div class="bg"><div class="br" style="height:54%;background:rgba(92,61,30,.28)"></div><div class="blbl">Aug</div></div>
+            <div class="bg"><div class="br" style="height:48%;background:rgba(92,61,30,.22)"></div><div class="blbl">Sep</div></div>
+            <div class="bg"><div class="br" style="height:72%;background:var(--root)"></div><div class="blbl">Oct</div></div>
+            <div class="bg"><div class="br" style="height:80%;background:var(--root)"></div><div class="blbl">Nov</div></div>
+            <div class="bg"><div class="br" style="height:90%;background:var(--moss)"></div><div class="blbl">Dec</div></div>
+          </div>
+        </div>
+        <div class="cc">
+          <div class="cc-t">Pod Health by Department</div><div class="cc-s">Session completion vs org avg (74%)</div>
+          <div style="margin-top:6px">
+            <div class="bar-dep"><div class="dep-n">Engineering</div><div class="dep-bg"><div class="dep-fill" style="width:82%;background:var(--moss)"></div></div><div class="dep-pct">82%</div></div>
+            <div class="bar-dep"><div class="dep-n">Product</div><div class="dep-bg"><div class="dep-fill" style="width:78%;background:var(--moss)"></div></div><div class="dep-pct">78%</div></div>
+            <div class="bar-dep"><div class="dep-n">Sales</div><div class="dep-bg"><div class="dep-fill" style="width:74%;background:var(--amber)"></div></div><div class="dep-pct">74%</div></div>
+            <div class="bar-dep"><div class="dep-n">Operations</div><div class="dep-bg"><div class="dep-fill" style="width:61%;background:var(--amber)"></div></div><div class="dep-pct">61%</div></div>
+            <div class="bar-dep"><div class="dep-n">Finance</div><div class="dep-bg"><div class="dep-fill" style="width:48%;background:var(--danger)"></div></div><div class="dep-pct">48%</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="cc" style="margin-bottom:14px">
+        <div class="cc-t">Silo Risk by Department</div><div class="cc-s">Departments with weak cross-functional connections</div>
+        <table class="silo-t">
+          <thead><tr><th>Department</th><th>Employees</th><th>Cross-fn connections</th><th style="width:120px">Risk</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Finance</strong></td><td>18</td><td>1.2 avg</td><td><div class="rbb"><div class="rbf hi" style="width:78%"></div></div></td><td><span class="rbdg hi">High</span></td></tr>
+            <tr><td><strong>Legal</strong></td><td>8</td><td>1.8 avg</td><td><div class="rbb"><div class="rbf hi" style="width:62%"></div></div></td><td><span class="rbdg hi">High</span></td></tr>
+            <tr><td><strong>Operations</strong></td><td>24</td><td>2.4 avg</td><td><div class="rbb"><div class="rbf mi" style="width:44%"></div></div></td><td><span class="rbdg mi">Medium</span></td></tr>
+            <tr><td><strong>Sales</strong></td><td>31</td><td>3.1 avg</td><td><div class="rbb"><div class="rbf mi" style="width:30%"></div></div></td><td><span class="rbdg mi">Medium</span></td></tr>
+            <tr><td><strong>Engineering</strong></td><td>58</td><td>4.8 avg</td><td><div class="rbb"><div class="rbf lo" style="width:14%"></div></div></td><td><span class="rbdg lo">Low</span></td></tr>
+            <tr><td><strong>Product</strong></td><td>22</td><td>5.2 avg</td><td><div class="rbb"><div class="rbf lo" style="width:8%"></div></div></td><td><span class="rbdg lo">Low</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cc">
+        <div class="cc-t">Inclusion Signals</div><div class="cc-s">Connection rate parity · Target: under 10% gap</div>
+        <div class="inc-g">
+          <div class="inc-c"><div class="inc-l">Junior vs Senior</div><div class="inc-v">7%</div><div class="inc-d ok">✓ Under target</div><p style="font-size:0.7rem;color:var(--clay);margin-top:7px;line-height:1.36">Gap in connection rate between ICs and senior staff.</p></div>
+          <div class="inc-c"><div class="inc-l">Introverts vs Extroverts</div><div class="inc-v">9%</div><div class="inc-d wn">↗ Near threshold</div><p style="font-size:0.7rem;color:var(--clay);margin-top:7px;line-height:1.36">Async participation is up. Live session gap closing.</p></div>
+          <div class="inc-c"><div class="inc-l">Remote vs HQ</div><div class="inc-v">4%</div><div class="inc-d ok">✓ Strong parity</div><p style="font-size:0.7rem;color:var(--clay);margin-top:7px;line-height:1.36">Remote employees forming connections at near-HQ rates.</p></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  AUTH  — localStorage with SHA-256 password hashing
+// ══════════════════════════════════════════════════════
+async function hashPw(pw){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw+'rw_s@lt_2025'));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+const getUsers=()=>{try{return JSON.parse(localStorage.getItem('rw_users')||'{}')}catch{return{}}};
+const saveUsers=u=>localStorage.setItem('rw_users',JSON.stringify(u));
+const getSess=()=>{try{return JSON.parse(localStorage.getItem('rw_sess')||'null')}catch{return null}};
+const saveSess=s=>localStorage.setItem('rw_sess',JSON.stringify(s));
+const clearSess=()=>localStorage.removeItem('rw_sess');
+
+// Boot: restore session
+window.addEventListener('load',()=>{const s=getSess();if(s)applyAuth(s);});
+
+function applyAuth(user){
+  document.body.classList.add('authed');
+  const ini=((user.fn||'')[0]+((user.ln||'')[0]||'')).toUpperCase()||'●';
+  document.getElementById('navAv').textContent=ini;
+  // Personalise pods
+  const tod=new Date().getHours()<12?'morning':new Date().getHours()<17?'afternoon':'evening';
+  const g=document.getElementById('podsGreet');if(g)g.textContent=`Good ${tod}, ${user.fn}`;
+  const ma=document.getElementById('podMeAv');if(ma)ma.textContent=ini;
+  const mn=document.getElementById('podMeNm');if(mn)mn.innerHTML=`${user.fn} ${user.ln} <span style="font-size:0.68rem;color:#3d5c3a">✦ You</span>`;
+  const sa=document.getElementById('sessAv');if(sa)sa.textContent=ini;
+  const sn=document.getElementById('sessNm');if(sn)sn.textContent=`${user.fn} ${user.ln}`;
+  if(!user.profileDone)document.getElementById('profBar').classList.remove('hidden');
+  else document.getElementById('profBar').classList.add('hidden');
+}
+
+function goProfile(){document.getElementById('profBar').classList.add('hidden');showPage('onboarding');}
+
+// ── MODAL ──
+let _pendingUser=null;
+function openModal(tab){document.getElementById('authOv').classList.add('open');switchTab(tab||'login');}
+function closeModal(){document.getElementById('authOv').classList.remove('open');clearErrs();}
+function bgClose(e){if(e.target===document.getElementById('authOv'))closeModal();}
+
+function switchTab(tab){
+  ['fLogin','fSignup','fForgot','fVerify'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  document.getElementById('tSignin').classList.remove('on');
+  document.getElementById('tSignup').classList.remove('on');
+  const tabs=document.getElementById('mTabs');tabs.style.display='';
+  const sub=document.getElementById('mSub');
+  if(tab==='login'){document.getElementById('fLogin').classList.remove('hidden');document.getElementById('tSignin').classList.add('on');sub.textContent='Sign in to your employee account';}
+  else if(tab==='signup'){document.getElementById('fSignup').classList.remove('hidden');document.getElementById('tSignup').classList.add('on');sub.textContent='Create your Rootwork employee profile';}
+  else if(tab==='forgot'){document.getElementById('fForgot').classList.remove('hidden');sub.textContent='Reset your password';tabs.style.display='none';}
+  else if(tab==='verify'){document.getElementById('fVerify').classList.remove('hidden');sub.textContent='Verify your work email';tabs.style.display='none';}
+  clearErrs();
+}
+
+function clearErrs(){document.querySelectorAll('.ferr').forEach(e=>e.textContent='');document.querySelectorAll('.fi.err').forEach(e=>e.classList.remove('err'));}
+function setErr(fId,eId,msg){document.getElementById(fId).classList.add('err');document.getElementById(eId).textContent=msg;}
+function togPw(id,btn){const el=document.getElementById(id);el.type=el.type==='password'?'text':'password';btn.textContent=el.type==='password'?'Show':'Hide';}
+
+function chkStrength(pw){
+  const bars=[1,2,3,4].map(i=>document.getElementById('sb'+i));
+  bars.forEach(b=>{b.className='sb';});
+  const lbl=document.getElementById('sLbl');
+  if(!pw){lbl.textContent='';return;}
+  let sc=0;
+  if(pw.length>=8)sc++;if(/[A-Z]/.test(pw)&&/[a-z]/.test(pw))sc++;if(/\d/.test(pw))sc++;if(/[^A-Za-z0-9]/.test(pw))sc++;
+  const cls=['w','f','g','s'],labs=['Weak','Fair','Good','Strong'];
+  for(let i=0;i<sc;i++)bars[i].classList.add(cls[sc-1]);
+  lbl.textContent=sc?labs[sc-1]:'';
+}
+
+// ── SIGN UP ──
+async function doSignup(){
+  clearErrs();
+  const fn=document.getElementById('su-fn').value.trim(),ln=document.getElementById('su-ln').value.trim();
+  const em=document.getElementById('su-em').value.trim().toLowerCase(),rl=document.getElementById('su-rl').value.trim();
+  const pw=document.getElementById('su-pw').value,pw2=document.getElementById('su-pw2').value;
+  let ok=true;
+  if(!fn){setErr('su-fn','su-fn-e','First name is required');ok=false;}
+  if(!ln){setErr('su-ln','su-ln-e','Last name is required');ok=false;}
+  if(!em||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){setErr('su-em','su-em-e','Enter a valid work email');ok=false;}
+  if(!rl){setErr('su-rl','su-rl-e','Your role helps us match you correctly');ok=false;}
+  if(pw.length<8){setErr('su-pw','su-pw-e','Password must be at least 8 characters');ok=false;}
+  if(pw!==pw2){setErr('su-pw2','su-pw2-e','Passwords do not match');ok=false;}
+  if(!ok)return;
+  const users=getUsers();
+  if(users[em]){setErr('su-em','su-em-e','An account with this email already exists');return;}
+  const btn=document.getElementById('btnSignup');
+  btn.disabled=true;btn.textContent='Creating account…';
+  const hash=await hashPw(pw);
+  _pendingUser={fn,ln,em,rl,hash,profileDone:false,at:Date.now()};
+  btn.disabled=false;btn.textContent='Create my account →';
+  document.getElementById('verifyEm').textContent=em;
+  switchTab('verify');
+}
+
+function simVerify(){
+  if(!_pendingUser)return;
+  const users=getUsers();users[_pendingUser.em]=_pendingUser;saveUsers(users);
+  const s={..._pendingUser};delete s.hash;saveSess(s);_pendingUser=null;
+  closeModal();applyAuth(s);
+  toast('ok',`Welcome to Rootwork, ${s.fn}! 🌱 Let's build your profile.`);
+  setTimeout(()=>showPage('onboarding'),900);
+}
+
+// ── SIGN IN ──
+async function doLogin(){
+  clearErrs();
+  const em=document.getElementById('li-em').value.trim().toLowerCase(),pw=document.getElementById('li-pw').value;
+  let ok=true;
+  if(!em){setErr('li-em','li-em-e','Enter your work email');ok=false;}
+  if(!pw){setErr('li-pw','li-pw-e','Enter your password');ok=false;}
+  if(!ok)return;
+  const btn=document.getElementById('btnLogin');btn.disabled=true;btn.textContent='Signing in…';
+  const users=getUsers();const user=users[em];
+  if(!user){btn.disabled=false;btn.textContent='Sign in to Rootwork';setErr('li-em','li-em-e','No account found with this email');return;}
+  const hash=await hashPw(pw);
+  if(hash!==user.hash){btn.disabled=false;btn.textContent='Sign in to Rootwork';setErr('li-pw','li-pw-e','Incorrect password');return;}
+  btn.disabled=false;btn.textContent='Sign in to Rootwork';
+  const s={...user};delete s.hash;saveSess(s);
+  closeModal();applyAuth(s);
+  toast('ok',`Welcome back, ${s.fn}!`);
+  setTimeout(()=>showPage(s.profileDone?'pods':'onboarding'),600);
+}
+
+// ── FORGOT ──
+function doForgot(){
+  const em=document.getElementById('fp-em').value.trim().toLowerCase();
+  if(!em||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){setErr('fp-em','fp-e','Enter a valid email');return;}
+  toast('info',`If an account exists for ${em}, a reset link has been sent.`);
+  switchTab('login');
+}
+
+// ── SSO ──
+function ssoLogin(provider){
+  toast('info',`Connecting to ${provider}…`);
+  setTimeout(()=>{
+    const u={fn:'Demo',ln:'User',em:'demo@company.com',rl:'Employee',profileDone:false,at:Date.now()};
+    const users=getUsers();if(!users[u.em]){users[u.em]={...u,hash:'sso'};saveUsers(users);}
+    saveSess(u);closeModal();applyAuth(u);
+    toast('ok',`Signed in via ${provider}. Welcome! 🌱`);
+    setTimeout(()=>showPage('onboarding'),700);
+  },1200);
+}
+
+// ── LOGOUT ──
+function doLogout(){
+  clearSess();document.body.classList.remove('authed');
+  document.getElementById('profBar').classList.add('hidden');
+  showPage('landing');toast('info','You\'ve been signed out.');
+}
+
+// ══════════════════════════════════════════════════════
+//  PAGE ROUTING (auth-gated)
+// ══════════════════════════════════════════════════════
+const PROTECTED=['onboarding','pods','session','hr'];
+function showPage(id){
+  if(PROTECTED.includes(id)&&!getSess()){openModal('login');toast('info','Please sign in to access that page.');return;}
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el=document.getElementById(id);if(el)el.classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='onboarding')initOb();
+  if(id==='session')initTimer();
+}
+
+// ══════════════════════════════════════════════════════
+//  ONBOARDING
+// ══════════════════════════════════════════════════════
+const OB_STEPS=[{name:'Basic info',time:'~1 min'},{name:'Communication style',time:'~1 min'},{name:'Cultural context',time:'~30 sec'},{name:'Availability',time:'~30 sec'}];
+let obSt=0;
+const SYNC_L=['Strongly async','Mostly async','Slightly async-leaning','Balanced','Slightly sync-leaning','Mostly live','Strongly live'];
+const INTR_L=['Strong introvert','Introvert','Introverted','Ambivert','Slightly extroverted','Extrovert','Strong extrovert'];
+
+const OB_HTML=[
+`<div class="ob-sn">Step 1 of 4</div><div class="ob-tt">Let's start with the basics</div>
+<p class="ob-ds">This helps match you with pod members who share a meaningful overlap window.</p>
+<div class="form-g"><label class="form-lbl">Your full name</label><input class="form-in" id="ob-nm" type="text" placeholder="Alex Kim"></div>
+<div class="form-g"><label class="form-lbl">Role &amp; Department</label><input class="form-in" id="ob-rl" type="text" placeholder="Senior Product Manager — Product"></div>
+<div class="form-g"><label class="form-lbl">Primary timezone</label><select class="form-sel"><option>PST — Pacific Standard Time</option><option>EST — Eastern Standard Time</option><option>CET — Central European Time</option><option>IST — India Standard Time</option><option>JST — Japan Standard Time</option><option>AEST — Australian Eastern</option></select></div>
+<div class="form-g"><label class="form-lbl">Preferred language for prompts</label><select class="form-sel"><option>English</option><option>Spanish</option><option>French</option><option>German</option><option>Japanese</option><option>Portuguese</option></select></div>`,
+
+`<div class="ob-sn">Step 2 of 4</div><div class="ob-tt">How do you communicate best?</div>
+<p class="ob-ds">No wrong answers. This shapes how your pod sessions are structured.</p>
+<div class="form-g"><label class="form-lbl">Sync / Async preference</label>
+<div class="slide-t"><div class="slide-labs"><span>Strongly async</span><span>Strongly live</span></div>
+<input type="range" min="0" max="100" value="40" oninput="updRange(this,'sLbl2',SYNC_L)" style="--rv:40%">
+<div class="slide-val" id="sLbl2">Slightly async-leaning</div></div></div>
+<div class="form-g"><label class="form-lbl">Energy style <span class="form-sub">— helps with pod composition</span></label>
+<div class="slide-t"><div class="slide-labs"><span>Strong introvert</span><span>Strong extrovert</span></div>
+<input type="range" min="0" max="100" value="35" oninput="updRange(this,'iLbl2',INTR_L)" style="--rv:35%">
+<div class="slide-val" id="iLbl2">Introverted</div></div></div>
+<div class="form-g"><label class="form-lbl">Topics I'm comfortable discussing</label>
+<div class="chips"><div class="chip sel" onclick="toggleChip(this)">Work challenges</div><div class="chip sel" onclick="toggleChip(this)">Career growth</div><div class="chip" onclick="toggleChip(this)">Personal projects</div><div class="chip" onclick="toggleChip(this)">Family &amp; life</div><div class="chip sel" onclick="toggleChip(this)">Industry trends</div><div class="chip" onclick="toggleChip(this)">Hobbies</div></div></div>`,
+
+`<div class="ob-sn">Step 3 of 4</div><div class="ob-tt">Cultural context</div>
+<p class="ob-ds">Rootwork's cultural intelligence engine uses this to ensure sessions feel natural, not awkward.</p>
+<div class="form-g"><label class="form-lbl">Region / cultural background <span class="form-sub">optional</span></label>
+<select class="form-sel"><option>North America — Low-context, direct</option><option>Western Europe — Mixed context</option><option>East Asia — High-context, indirect</option><option>South Asia — Mixed, hierarchy-aware</option><option>Latin America — Relationship-first</option><option>Middle East &amp; North Africa — High-context, formal</option><option>Prefer not to say</option></select></div>
+<div class="form-g"><label class="form-lbl">Hierarchy comfort in mixed-seniority conversations</label>
+<div class="chips"><div class="chip sel" onclick="toggleChip(this)">Comfortable with open debate across levels</div><div class="chip" onclick="toggleChip(this)">Prefer seniority-aware structure</div><div class="chip" onclick="toggleChip(this)">Very sensitive to hierarchy norms</div></div></div>
+<div class="form-g"><label class="form-lbl">What do you most hope to get from pods?</label>
+<div class="chips"><div class="chip sel" onclick="toggleChip(this)">Cross-team perspectives</div><div class="chip" onclick="toggleChip(this)">Career mentorship</div><div class="chip sel" onclick="toggleChip(this)">Genuine friendships</div><div class="chip" onclick="toggleChip(this)">Skill exchange</div></div></div>`,
+
+`<div class="ob-sn">Step 4 of 4</div><div class="ob-tt">When are you available?</div>
+<p class="ob-ds">We'll match you to a pod with a 2-hour overlap window. Async is always available if schedules shift.</p>
+<div class="form-g"><label class="form-lbl">Best days for live sessions</label>
+<div class="chips"><div class="chip" onclick="toggleChip(this)">Mon</div><div class="chip sel" onclick="toggleChip(this)">Tue</div><div class="chip sel" onclick="toggleChip(this)">Wed</div><div class="chip sel" onclick="toggleChip(this)">Thu</div><div class="chip" onclick="toggleChip(this)">Fri</div></div></div>
+<div class="form-g"><label class="form-lbl">Preferred time window (your local time)</label>
+<div class="chips"><div class="chip" onclick="toggleChip(this)">Morning (8–11am)</div><div class="chip sel" onclick="toggleChip(this)">Midday (11am–2pm)</div><div class="chip" onclick="toggleChip(this)">Afternoon (2–5pm)</div><div class="chip" onclick="toggleChip(this)">Async only</div></div></div>
+<div class="form-g"><label class="form-lbl">Pre-read prompts 24h before sessions?</label>
+<div class="chips"><div class="chip sel" onclick="toggleChip(this)">Yes — I want time to think</div><div class="chip" onclick="toggleChip(this)">No — prefer spontaneity</div></div></div>
+<div style="background:rgba(61,92,58,.08);border:1px solid rgba(61,92,58,.2);border-radius:8px;padding:14px 18px;margin-top:6px"><p style="font-size:0.8rem;color:#3d5c3a;line-height:1.5">🌱 <strong>You're all set.</strong> Rootwork will match you to a pod within 48 hours. You can pause participation at any time — HR is never notified.</p></div>`,
+];
+
+function updRange(el,lblId,labels){
+  const v=+el.value;el.style.setProperty('--rv',v+'%');
+  const idx=Math.round((v/100)*(labels.length-1));
+  const l=document.getElementById(lblId);if(l)l.textContent=labels[idx];
+}
+function toggleChip(el){el.classList.toggle('sel');}
+
+function initOb(){obSt=0;renderOb();}
+function renderOb(){
+  const isLast=obSt===OB_STEPS.length-1;
+  document.getElementById('obList').innerHTML=OB_STEPS.map((s,i)=>`
+    <div class="si"><div class="sd ${i<obSt?'done':i===obSt?'act':''}">${i<obSt?'✓':i+1}</div>
+    <div><div class="sn-txt ${i>obSt?'dim':''}">${s.name}</div><div class="st-txt">${s.time}</div></div></div>`).join('');
+  document.getElementById('obContent').innerHTML=`
+    ${OB_HTML[obSt]}
+    <div class="ob-nav">
+      <button class="btn-back" onclick="obBack()" ${obSt===0?'style="opacity:.3;pointer-events:none"':''}>← Back</button>
+      <button class="btn-fwd" onclick="${isLast?'finishOb()':'obNext()'}">${isLast?'Complete &amp; join first pod →':'Continue →'}</button>
+    </div>`;
+  // Pre-fill step 0 from session
+  if(obSt===0){
+    const s=getSess();
+    if(s){const n=document.getElementById('ob-nm');if(n&&!n.value)n.value=`${s.fn} ${s.ln}`;const r=document.getElementById('ob-rl');if(r&&!r.value&&s.rl)r.value=s.rl;}
+  }
+  document.querySelectorAll('input[type=range]').forEach(r=>r.style.setProperty('--rv',r.value+'%'));
+}
+function obNext(){if(obSt<3){obSt++;renderOb();window.scrollTo(0,0);}}
+function obBack(){if(obSt>0){obSt--;renderOb();window.scrollTo(0,0);}}
+function finishOb(){
+  const s=getSess();if(s){s.profileDone=true;saveSess(s);const u=getUsers();if(u[s.em]){u[s.em].profileDone=true;saveUsers(u);}}
+  obSt=0;toast('ok','Profile complete! Matching you to your first pod… 🌿');
+  setTimeout(()=>showPage('pods'),800);
+}
+
+// ══════════════════════════════════════════════════════
+//  SESSION TIMER
+// ══════════════════════════════════════════════════════
+let _tmr=null,_secs=45*60;
+function initTimer(){
+  if(_tmr)clearInterval(_tmr);_secs=45*60;
+  _tmr=setInterval(()=>{
+    _secs=Math.max(0,_secs-1);
+    const el=document.getElementById('timerEl');
+    if(el)el.textContent=`${String(Math.floor(_secs/60)).padStart(2,'0')}:${String(_secs%60).padStart(2,'0')}`;
+    if(_secs===0)clearInterval(_tmr);
+  },1000);
+}
+
+const PROMPTS=[
+  {stg:'🌿 Session 2 · Depth · Cross-level',q:'"What\'s a decision you\'ve seen made well here — and what made it work?"',g:'Share a specific example. Senior members: lead with vulnerability first.'},
+  {stg:'🌿 Session 2 · Depth · Cross-cultural',q:'"What does \'good collaboration\' look like where you\'ve worked best?"',g:'Surfaces differences as a feature, not friction. Hear each other out fully.'},
+  {stg:'🌿 Session 2 · Reflection',q:'"What surprised you most about how this company works when you first arrived?"',g:'Any tenure welcome. Honest first impressions, not polished answers.'},
+];
+let _pI=0;
+function nextPrompt(){_pI=(_pI+1)%PROMPTS.length;const p=PROMPTS[_pI];document.getElementById('sStg').textContent=p.stg;document.getElementById('sQ').textContent=p.q;document.getElementById('sG').textContent=p.g;}
+
+function sendResp(){
+  const inp=document.getElementById('sessInp');const v=inp.value.trim();if(!v)return;
+  const s=getSess();const ini=s?(((s.fn||'')[0]+(s.ln||'')[0]).toUpperCase()||'ME'):'ME';const nm=s?`${s.fn} ${s.ln}`:'You';
+  const thr=document.getElementById('respThr');const d=document.createElement('div');d.className='rb me';
+  d.innerHTML=`<div class="rav" style="background:rgba(92,61,30,.25);color:#f5f0e8">${ini}</div><div class="rc"><div class="rn">${nm}</div>${v}</div>`;
+  thr.appendChild(d);inp.value='';thr.scrollTop=thr.scrollHeight;
+}
+
+// ══════════════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════════════
+function toast(type,msg){
+  const c=document.getElementById('toasts');const el=document.createElement('div');el.className=`toast ${type}`;
+  el.innerHTML=`<span>${type==='ok'?'✓':type==='err'?'✕':'ℹ'}</span> ${msg}`;c.appendChild(el);
+  setTimeout(()=>{el.style.transition='opacity .3s';el.style.opacity='0';setTimeout(()=>el.remove(),320);},3800);
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeModal();
+  if(e.key==='Enter'&&document.getElementById('authOv').classList.contains('open')){
+    if(!document.getElementById('fLogin').classList.contains('hidden'))doLogin();
+    else if(!document.getElementById('fSignup').classList.contains('hidden'))doSignup();
+  }
+});
+</script>
+</body>
+</html>
